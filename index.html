@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Irrigation System - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-seedling"></i>
+                    <h1>Smart Irrigation System</h1>
+                </div>
+                <div class="location" id="location">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Loading...</span>
+                </div>
+            </div>
+            <div class="status-bar">
+                <div class="status-item">
+                    <i class="fas fa-clock"></i>
+                    <span id="timestamp">--:--:--</span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-wifi"></i>
+                    <span id="connection-status">Connected</span>
+                </div>
+                <div class="status-item reading-status" id="reading-status" role="status" aria-live="polite">
+                    <i class="fas fa-circle"></i>
+                    <span id="reading-freshness">Waiting for readings...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard -->
+        <main>
+            <!-- Decision Status Card -->
+            <div class="decision-card" id="decision-card">
+                <div class="decision-icon" id="decision-icon">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <div class="decision-content">
+                    <h2 id="decision-status">LOADING</h2>
+                    <p id="decision-reason">Initializing system...</p>
+                    <div class="duration" id="duration-display" style="display: none;">
+                        <i class="fas fa-tint"></i>
+                        <span id="pump-duration">0</span> seconds
+                    </div>
+                </div>
+            </div>
+
+            <section class="alerts-section" aria-labelledby="alerts-title">
+                <div class="alerts-heading">
+                    <h3 id="alerts-title"><i class="fas fa-bell"></i> Smart Alerts</h3>
+                    <span class="alert-count" id="alert-count">0</span>
+                </div>
+                <ul class="alerts-list" id="alerts-list" aria-live="polite">
+                    <li class="alert-item alert-ok">
+                        <i class="fas fa-circle-check" aria-hidden="true"></i>
+                        <span>Waiting for current readings...</span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Sensor Data Grid -->
+            <div class="sensor-grid">
+                <!-- Soil Moisture -->
+                <div class="sensor-card">
+                    <div class="sensor-header">
+                        <i class="fas fa-seedling"></i>
+                        <span>Soil Moisture</span>
+                    </div>
+                    <div class="sensor-value" id="soil-moisture">--</div>
+                    <div class="sensor-unit">%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill soil" id="soil-progress"></div>
+                    </div>
+                </div>
+
+                <!-- Temperature -->
+                <div class="sensor-card">
+                    <div class="sensor-header">
+                        <i class="fas fa-temperature-high"></i>
+                        <span>Temperature</span>
+                    </div>
+                    <div class="sensor-value" id="temperature">--</div>
+                    <div class="sensor-unit">°C</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill temp" id="temp-progress"></div>
+                    </div>
+                </div>
+
+                <!-- Humidity -->
+                <div class="sensor-card">
+                    <div class="sensor-header">
+                        <i class="fas fa-tint"></i>
+                        <span>Humidity</span>
+                    </div>
+                    <div class="sensor-value" id="humidity">--</div>
+                    <div class="sensor-unit">%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill humidity" id="humidity-progress"></div>
+                    </div>
+                </div>
+
+                <!-- Rain Forecast -->
+                <div class="sensor-card">
+                    <div class="sensor-header">
+                        <i class="fas fa-cloud-rain"></i>
+                        <span>Rain Forecast</span>
+                    </div>
+                    <div class="sensor-value" id="rain-forecast">--</div>
+                    <div class="sensor-unit">%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill rain" id="rain-progress"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent sensor history -->
+            <section class="history-section" aria-labelledby="history-title">
+                <div class="history-heading">
+                    <div>
+                        <h3 id="history-title"><i class="fas fa-chart-line"></i> Recent Trends</h3>
+                        <p>Soil moisture and rain probability · latest 60 readings</p>
+                    </div>
+                    <a class="download-button" href="/api/history.csv">
+                        <i class="fas fa-download"></i> Export CSV
+                    </a>
+                    <div class="chart-legend" aria-label="Chart legend">
+                        <span><i class="legend-dot soil-dot"></i> Soil moisture</span>
+                        <span><i class="legend-dot rain-dot"></i> Rain probability</span>
+                    </div>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="history-chart" role="img"
+                        aria-label="Chart of recent soil moisture and rain probability readings">
+                        Recent sensor trend chart.
+                    </canvas>
+                    <p class="chart-empty" id="chart-empty">Waiting for the first sensor reading...</p>
+                </div>
+            </section>
+
+            <!-- AI Prediction Section -->
+            <div class="ai-section">
+                <div class="ai-card">
+                    <div class="ai-header">
+                        <i class="fas fa-brain"></i>
+                        <span>AI Prediction</span>
+                    </div>
+                    <div class="ai-content">
+                        <div class="ai-value">
+                            <span id="ai-prediction">0</span>
+                            <span class="ai-unit">seconds</span>
+                        </div>
+                        <p class="ai-label">Recommended Duration</p>
+                    </div>
+                </div>
+
+                <div class="ai-card">
+                    <div class="ai-header">
+                        <i class="fas fa-cogs"></i>
+                        <span>System Mode</span>
+                    </div>
+                    <div class="ai-content">
+                        <div class="mode-badges">
+                            <span class="badge" id="simulation-badge">
+                                <i class="fas fa-flask"></i> Simulation
+                            </span>
+                            <span class="badge">
+                                <i class="fas fa-robot"></i> AI Powered
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Threshold Configuration -->
+            <div class="config-section">
+                <h3><i class="fas fa-sliders-h"></i> System Configuration</h3>
+                <div class="config-grid" id="config-grid">
+                    <!-- Config items will be loaded dynamically -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>
+                <i class="fas fa-leaf"></i> 
+                Smart Irrigation System - AI Powered Water Management
+            </p>
+            <p class="update-info">
+                Auto-updates every <span id="update-interval">10</span> seconds
+            </p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
